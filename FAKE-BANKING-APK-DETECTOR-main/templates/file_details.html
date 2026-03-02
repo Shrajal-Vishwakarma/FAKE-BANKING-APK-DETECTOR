@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Analysis Details - Fake Banking APK Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+        }
+        .risk-indicator {
+            border-radius: 50px;
+            padding: 5px 15px;
+            font-weight: bold;
+            color: white;
+            display: inline-block;
+        }
+        .risk-low { background-color: #28a745; }
+        .risk-medium { background-color: #ffc107; color: #000; }
+        .risk-high { background-color: #dc3545; }
+        .risk-critical { background-color: #721c24; }
+        
+        .verdict-malicious { color: #dc3545; font-weight: bold; }
+        .verdict-suspicious { color: #ffc107; font-weight: bold; }
+        .verdict-harmless { color: #28a745; font-weight: bold; }
+        .verdict-unknown { color: #6c757d; }
+        
+        .permission-dangerous { background-color: #dc3545; color: white; }
+        .permission-normal { background-color: #28a745; color: white; }
+        .permission-signature { background-color: #17a2b8; color: white; }
+        
+        .severity-high { color: #dc3545; font-weight: bold; }
+        .severity-medium { color: #ffc107; font-weight: bold; }
+        .severity-low { color: #28a745; font-weight: bold; }
+        
+        .hash-display {
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt"></i> Fake Banking APK Detector
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">
+                    <i class="fas fa-upload"></i> Upload New File
+                </a>
+                <a class="nav-link" href="/results/view">
+                    <i class="fas fa-list"></i> View All Results
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- File Overview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-file-archive"></i> File Analysis Overview
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-bordered">
+                                    <tr><th width="30%">Filename:</th><td>{{ data.file.filename }}</td></tr>
+                                    <tr><th>Size:</th><td>{{ "%.2f"|format(data.file.size / 1024 / 1024) }} MB</td></tr>
+                                    <tr><th>Type:</th><td>{{ data.file.type_description or 'N/A' }}</td></tr>
+                                    <tr><th>Magic:</th><td><code>{{ data.file.magic or 'N/A' }}</code></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-bordered">
+                                    <tr><th width="30%">MD5:</th><td class="hash-display">{{ data.file.md5 or 'N/A' }}</td></tr>
+                                    <tr><th>SHA1:</th><td class="hash-display">{{ data.file.sha1 or 'N/A' }}</td></tr>
+                                    <tr><th>SHA256:</th><td class="hash-display">{{ data.file.sha256 or 'N/A' }}</td></tr>
+                                    <tr><th>Reputation:</th><td>{{ data.file.reputation or 'N/A' }}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- VirusTotal Results -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-virus"></i> VirusTotal Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if data.file.verdict %}
+                        <div class="mb-3">
+                            <h6>Overall Verdict: <span class="verdict-{{ data.file.verdict.lower() }}">{{ data.file.verdict }}</span></h6>
+                        </div>
+                        
+                        <div class="row text-center mb-3">
+                            <div class="col-3">
+                                <div class="badge bg-danger fs-6">{{ data.file.malicious }}</div>
+                                <div class="small">Malicious</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-warning fs-6">{{ data.file.suspicious }}</div>
+                                <div class="small">Suspicious</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-success fs-6">{{ data.file.harmless }}</div>
+                                <div class="small">Harmless</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-secondary fs-6">{{ data.file.undetected }}</div>
+                                <div class="small">Undetected</div>
+                            </div>
+                        </div>
+
+                        {% if data.detections %}
+                        <h6>Engine Detections:</h6>
+                        <div class="table-responsive" style="max-height: 300px;">
+                            <table class="table table-sm table-striped">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>Engine</th>
+                                        <th>Category</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detection in data.detections %}
+                                    <tr>
+                                        <td>{{ detection.engine_name }}</td>
+                                        <td>
+                                            {% if detection.category == 'malicious' %}
+                                            <span class="badge bg-danger">{{ detection.category }}</span>
+                                            {% elif detection.category == 'suspicious' %}
+                                            <span class="badge bg-warning text-dark">{{ detection.category }}</span>
+                                            {% elif detection.category == 'harmless' %}
+                                            <span class="badge bg-success">{{ detection.category }}</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">{{ detection.category or 'undetected' }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ detection.result or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No VirusTotal data available for this file.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- MobSF Results -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-mobile-alt"></i> MobSF Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if data.mobsf %}
+                        <table class="table table-bordered">
+                            <tr><th width="40%">App Name:</th><td>{{ data.mobsf.app_name or 'N/A' }}</td></tr>
+                            <tr><th>Package Name:</th><td><code>{{ data.mobsf.package_name or 'N/A' }}</code></td></tr>
+                            <tr><th>Developer:</th><td>{{ data.mobsf.developer_display_name or 'N/A' }}</td></tr>
+                            <tr><th>Version:</th><td>{{ data.mobsf.version_name or 'N/A' }} ({{ data.mobsf.version_code or 'N/A' }})</td></tr>
+                            <tr><th>SDK Versions:</th><td>{{ data.mobsf.min_sdk or '?' }} - {{ data.mobsf.target_sdk or '?' }}</td></tr>
+                            <tr><th>Platform:</th><td>{{ data.mobsf.platform or 'N/A' }}</td></tr>
+                            <tr><th>Signing Status:</th><td>
+                                <span class="badge {{ 'bg-success' if data.mobsf.signing_status == 'Signed' else 'bg-warning' }}">
+                                    {{ data.mobsf.signing_status or 'Unknown' }}
+                                </span>
+                            </td></tr>
+                            <tr><th>Banking Related:</th><td>
+                                <span class="badge {{ 'bg-danger' if data.mobsf.is_banking_related else 'bg-success' }}">
+                                    {{ 'Yes' if data.mobsf.is_banking_related else 'No' }}
+                                </span>
+                            </td></tr>
+                            <tr><th>Risk Score:</th><td>
+                                {% set risk_score = data.mobsf.risk_score or 0 %}
+                                {% if risk_score >= 80 %}
+                                    {% set risk_class = 'critical' %}
+                                {% elif risk_score >= 60 %}
+                                    {% set risk_class = 'high' %}
+                                {% elif risk_score >= 30 %}
+                                    {% set risk_class = 'medium' %}
+                                {% else %}
+                                    {% set risk_class = 'low' %}
+                                {% endif %}
+                                <span class="risk-indicator risk-{{ risk_class }}">{{ risk_score }}/100</span>
+                            </td></tr>
+                        </table>
+
+                        {% if data.mobsf_report %}
+                        <div class="mt-3">
+                            <h6>Security Assessment:</h6>
+                            <table class="table table-bordered">
+                                <tr><th width="40%">Security Score:</th><td>{{ data.mobsf_report.security_score }}/100</td></tr>
+                                <tr><th>Security Grade:</th><td>
+                                    <span class="badge bg-primary">{{ data.mobsf_report.security_grade }}</span>
+                                </td></tr>
+                            </table>
+                        </div>
+                        {% endif %}
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> No MobSF data available for this file.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Certificate Information -->
+        {% if data.certificate %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-certificate"></i> Digital Certificate Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-bordered">
+                                    <tr><th width="30%">Common Name:</th><td>{{ data.certificate.common_name or 'N/A' }}</td></tr>
+                                    <tr><th>Organization:</th><td>{{ data.certificate.organization or 'N/A' }}</td></tr>
+                                    <tr><th>Serial Number:</th><td><code>{{ data.certificate.serial_number or 'N/A' }}</code></td></tr>
+                                    <tr><th>Signature Algorithm:</th><td>{{ data.certificate.signature_algorithm or 'N/A' }}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-bordered">
+                                    <tr><th width="30%">Valid From:</th><td>{{ data.certificate.valid_from or 'N/A' }}</td></tr>
+                                    <tr><th>Valid Until:</th><td>{{ data.certificate.valid_until or 'N/A' }}</td></tr>
+                                    <tr><th>Subject:</th><td class="small">{{ data.certificate.subject_dn or 'N/A' }}</td></tr>
+                                    <tr><th>Issuer:</th><td class="small">{{ data.certificate.issuer_dn or 'N/A' }}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Permissions -->
+        {% if data.permissions %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-key"></i> App Permissions ({{ data.permissions|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" style="max-height: 400px;">
+                            <table class="table table-striped">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>Permission</th>
+                                        <th>Protection Level</th>
+                                        <th>Risk</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for perm in data.permissions %}
+                                    <tr>
+                                        <td><code class="small">{{ perm.name }}</code></td>
+                                        <td>
+                                            {% if perm.protection_level %}
+                                            <span class="badge permission-{{ perm.protection_level.lower() }}">
+                                                {{ perm.protection_level }}
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Unknown</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge {{ 'bg-danger' if perm.is_suspicious else 'bg-success' }}">
+                                                {{ 'High' if perm.is_suspicious else 'Normal' }}
+                                            </span>
+                                        </td>
+                                        <td class="small">{{ perm.description or 'No description available' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Security Issues -->
+        {% if data.security_issues %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="section-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle"></i> Security Issues ({{ data.security_issues|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" style="max-height: 400px;">
+                            <table class="table table-striped">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Severity</th>
+                                        <th>Title</th>
+                                        <th>Description</th>
+                                        <th>File</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for issue in data.security_issues %}
+                                    <tr>
+                                        <td><span class="badge bg-info">{{ issue.type }}</span></td>
+                                        <td>
+                                            <span class="severity-{{ issue.severity.lower() }}">
+                                                {{ issue.severity }}
+                                            </span>
+                                        </td>
+                                        <td class="fw-bold">{{ issue.title }}</td>
+                                        <td class="small">{{ issue.description }}</td>
+                                        <td class="small">
+                                            {% if issue.file_path %}
+                                            <code>{{ issue.file_path }}</code>
+                                            {% if issue.line_number > 0 %}
+                                            :{{ issue.line_number }}
+                                            {% endif %}
+                                            {% else %}
+                                            <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Back Button -->
+        <div class="row">
+            <div class="col-12 text-end">
+                <a href="/results/view" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Results
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

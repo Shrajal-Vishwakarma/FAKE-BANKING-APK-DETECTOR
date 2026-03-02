@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Banking APK Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+        .upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .upload-area.dragover {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .feature-card {
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .analysis-progress {
+            display: none;
+        }
+        .risk-indicator {
+            border-radius: 50px;
+            padding: 5px 15px;
+            font-weight: bold;
+            color: white;
+        }
+        .risk-low { background-color: #28a745; }
+        .risk-medium { background-color: #ffc107; color: #000; }
+        .risk-high { background-color: #dc3545; }
+        .risk-critical { background-color: #721c24; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt"></i> Fake Banking APK Detector
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/results/view">
+                    <i class="fas fa-list"></i> View Reports
+                </a>
+                <a class="nav-link" href="/debug/db">
+                    <i class="fas fa-database"></i> Debug
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-mobile-alt"></i> Fake Banking APK Detector
+            </h1>
+            <p class="lead">Advanced security analysis using VirusTotal and MobSF to detect malicious banking applications</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <!-- Upload Section -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-upload"></i> Upload APK File for Analysis</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-muted"></i>
+                                <h5>Drop your APK file here or click to browse</h5>
+                                <p class="text-muted">Supports: .apk files (Max: 32MB)</p>
+                                <input type="file" id="apkfile" name="apkfile" accept=".apk" style="display: none;">
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-search"></i> Analyze APK
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Progress Section -->
+                        <div class="analysis-progress mt-4" id="progressSection">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-spinner fa-spin"></i> Analysis in Progress...</h6>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                             role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted" id="progressStatus">Initializing analysis...</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="resultsSection" style="display: none;" class="mt-4">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-check-circle"></i> Analysis Complete</h5>
+                                </div>
+                                <div class="card-body" id="resultsContent">
+                                    <!-- Results will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Security Analysis Features</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-virus fa-3x text-danger mb-3"></i>
+                        <h5>VirusTotal Analysis</h5>
+                        <p class="text-muted">Scan with 70+ antivirus engines for malware detection</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
+                        <h5>MobSF Security</h5>
+                        <p class="text-muted">Comprehensive mobile security framework analysis</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-university fa-3x text-warning mb-3"></i>
+                        <h5>Banking Focus</h5>
+                        <p class="text-muted">Specialized detection for fake banking applications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('apkfile');
+            const uploadForm = document.getElementById('uploadForm');
+            const progressSection = document.getElementById('progressSection');
+            const resultsSection = document.getElementById('resultsSection');
+
+            // File upload area click handler
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            // Drag and drop handlers
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    updateUploadArea(files[0]);
+                }
+            });
+
+            // File input change handler
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    updateUploadArea(e.target.files[0]);
+                }
+            });
+
+            function updateUploadArea(file) {
+                uploadArea.innerHTML = `
+                    <i class="fas fa-file-archive fa-3x mb-3 text-success"></i>
+                    <h5>${file.name}</h5>
+                    <p class="text-muted">Size: ${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                `;
+            }
+
+            // Form submission handler
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                if (!fileInput.files.length) {
+                    alert('Please select an APK file to analyze.');
+                    return;
+                }
+
+                showProgress();
+                
+                const formData = new FormData();
+                formData.append('apkfile', fileInput.files[0]);
+
+                try {
+                    const response = await fetch('/scan', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        showResults(result);
+                    } else {
+                        showError(result.error || 'Analysis failed');
+                    }
+                } catch (error) {
+                    showError('Network error: ' + error.message);
+                }
+            });
+
+            function showProgress() {
+                progressSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                let progress = 0;
+                const progressBar = document.querySelector('.progress-bar');
+                const progressStatus = document.getElementById('progressStatus');
+                
+                const stages = [
+                    'Uploading file...',
+                    'Running VirusTotal analysis...',
+                    'Performing MobSF scan...',
+                    'Analyzing results...',
+                    'Generating report...'
+                ];
+                
+                let currentStage = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 90) {
+                        clearInterval(interval);
+                        progress = 90;
+                    }
+                    
+                    progressBar.style.width = progress + '%';
+                    progressStatus.textContent = stages[Math.floor(currentStage)] || 'Processing...';
+                    
+                    if (progress > 20 * (currentStage + 1) && currentStage < stages.length - 1) {
+                        currentStage++;
+                    }
+                }, 1000);
+            }
+
+            function showResults(result) {
+                progressSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                
+                const resultsContent = document.getElementById('resultsContent');
+                
+                let riskLevel = 'low';
+                let riskText = 'Low Risk';
+                let riskColor = 'success';
+                
+                if (result.mobsf_info?.risk_score) {
+                    const score = result.mobsf_info.risk_score;
+                    if (score >= 80) {
+                        riskLevel = 'critical';
+                        riskText = 'Critical Risk';
+                        riskColor = 'danger';
+                    } else if (score >= 60) {
+                        riskLevel = 'high';
+                        riskText = 'High Risk';
+                        riskColor = 'danger';
+                    } else if (score >= 30) {
+                        riskLevel = 'medium';
+                        riskText = 'Medium Risk';
+                        riskColor = 'warning';
+                    }
+                }
+
+                resultsContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle"></i> Analysis Summary</h6>
+                            <table class="table table-sm">
+                                <tr><th>SHA256:</th><td><code>${result.sha256}</code></td></tr>
+                                <tr><th>Analyses:</th><td>${result.analyses_completed.join(', ')}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-shield-alt"></i> Risk Assessment</h6>
+                            <div class="risk-indicator risk-${riskLevel}">
+                                ${riskText} ${result.mobsf_info?.risk_score || 0}/100
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${result.vt_verdict ? `
+                    <div class="mt-3">
+                        <h6><i class="fas fa-virus"></i> VirusTotal Results</h6>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="text-center">
+                                    <div class="badge bg-danger fs-6">${result.vt_stats.malicious}</div>
+                                    <div class="small">Malicious</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="text-center">
+                                    <div class="badge bg-warning fs-6">${result.vt_stats.suspicious}</div>
+                                    <div class="small">Suspicious</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="text-center">
+                                    <div class="badge bg-success fs-6">${result.vt_stats.harmless}</div>
+                                    <div class="small">Harmless</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="text-center">
+                                    <div class="badge bg-secondary fs-6">
+                                        ${result.vt_verdict}
+                                    </div>
+                                    <div class="small">Verdict</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    ${result.mobsf_info ? `
+                    <div class="mt-3">
+                        <h6><i class="fas fa-mobile-alt"></i> MobSF Analysis</h6>
+                        <table class="table table-sm">
+                            <tr><th>App Name:</th><td>${result.mobsf_info.app_name || 'N/A'}</td></tr>
+                            <tr><th>Package:</th><td><code>${result.mobsf_info.package_name || 'N/A'}</code></td></tr>
+                            <tr><th>Developer:</th><td>${result.mobsf_info.developer || 'N/A'}</td></tr>
+                            <tr><th>Signing:</th><td>${result.mobsf_info.signing_status || 'N/A'}</td></tr>
+                            <tr><th>Banking Related:</th><td>
+                                <span class="badge ${result.mobsf_info.is_banking_related ? 'bg-warning' : 'bg-success'}">
+                                    ${result.mobsf_info.is_banking_related ? 'Yes' : 'No'}
+                                </span>
+                            </td></tr>
+                            ${result.mobsf_info.security_score ? `
+                            <tr><th>Security Score:</th><td>${result.mobsf_info.security_score}/100 (${result.mobsf_info.security_grade})</td></tr>
+                            ` : ''}
+                        </table>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="mt-3">
+                        <a href="/file/${result.sha256}/view" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Detailed Report
+                        </a>
+                    </div>
+                `;
+            }
+
+            function showError(message) {
+                progressSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                
+                document.querySelector('#resultsSection .card-header').className = 'card-header bg-danger text-white';
+                document.querySelector('#resultsSection .card-header h5').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Analysis Failed';
+                
+                document.getElementById('resultsContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${message}
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
